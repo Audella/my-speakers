@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Enceintes">
+<meta name="theme-color" content="#181c26">
+<title>Mes enceintes</title>
+<style>
+:root{
+  --bg:#181c26; --card:#232838; --card2:#2b3144; --line:#363d54;
+  --txt:#f1f2f6; --mut:#9aa1b5; --acc:#f5a623; --acc2:#ffcf7a; --ok:#4cd17b; --red:#ff6b6b;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-size:16px}
+body{padding:calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 40px);max-width:640px;margin:0 auto}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+h1{font-size:24px;margin:0;font-weight:700}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:22px 0 10px;font-weight:600;display:flex;justify-content:space-between;align-items:center}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+.icon-btn{background:var(--card);width:42px;height:42px;border-radius:12px;font-size:20px;display:grid;place-items:center}
+.icon-btn.spin{animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{background:var(--acc);color:#1b1b1b;font-weight:650;padding:13px 18px;border-radius:14px;font-size:16px;position:relative}
+.chip.alt{background:var(--card);color:var(--txt);border:1px dashed var(--line)}
+.chip.ghost{background:var(--card);color:var(--txt)}
+.chip .x{position:absolute;top:-8px;right:-8px;background:var(--red);color:#fff;width:24px;height:24px;border-radius:50%;font-size:14px;line-height:24px;text-align:center;display:none}
+.editing .chip .x{display:block}
+.link{background:none;color:var(--acc2);font-size:13px;text-transform:none;letter-spacing:0;padding:4px}
+.card{background:var(--card);border-radius:18px;padding:14px 14px 6px;margin-bottom:12px}
+.card.zone{border:2px solid var(--acc)}
+.card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:6px}
+.card-title{font-weight:700;font-size:17px}
+.np{color:var(--mut);font-size:13px;margin-top:3px;line-height:1.35}
+.np b{color:var(--acc2);font-weight:600}
+.row{padding:10px 0;border-top:1px solid var(--line)}
+.card .row:first-of-type{border-top:0}
+.row-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.name{font-weight:600}
+.tag{font-size:11px;background:var(--acc);color:#1b1b1b;border-radius:6px;padding:2px 6px;margin-left:6px;font-weight:700;vertical-align:middle}
+.tag.off{background:var(--line);color:var(--mut)}
+.small{background:var(--card2);padding:7px 11px;border-radius:10px;font-size:13px}
+.small.danger{color:var(--red)}
+.vol{display:flex;align-items:center;gap:12px;margin-top:8px}
+.vol .mute{background:var(--card2);width:40px;height:40px;border-radius:12px;font-size:18px;flex:none}
+.vol .mute.on{background:var(--red)}
+.vol .val{width:34px;text-align:right;font-variant-numeric:tabular-nums;color:var(--mut);flex:none}
+input[type=range]{-webkit-appearance:none;appearance:none;flex:1;height:8px;border-radius:8px;background:linear-gradient(to right,var(--acc) var(--p,0%),var(--line) var(--p,0%));outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:#fff;border:0}
+select{font:inherit;background:var(--card2);color:var(--txt);border:0;border-radius:10px;padding:7px 10px;font-size:13px;max-width:170px}
+.btns{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.joins{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px;font-size:13px;color:var(--mut)}
+.joins button{background:var(--card2);color:var(--acc2);padding:8px 12px;border-radius:10px;font-size:14px;font-weight:600}
+.gvol{background:var(--card2);border-radius:12px;padding:10px 12px;margin:8px 0 4px}
+.gvol .lbl{font-size:12px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+.gvol .vol{margin-top:4px}
+.empty{text-align:center;padding:40px 10px;color:var(--mut)}
+.big{background:var(--acc);color:#1b1b1b;font-weight:700;padding:16px 22px;border-radius:16px;font-size:17px;margin-top:14px}
+.hint{color:var(--mut);font-size:13px;line-height:1.45;margin-top:8px}
+.foot{color:var(--mut);font-size:12px;text-align:center;margin-top:28px;line-height:1.6}
+.foot b{color:var(--txt);user-select:all}
+#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 20px);transform:translateX(-50%) translateY(120px);background:#fff;color:#111;padding:12px 18px;border-radius:14px;font-weight:600;transition:transform .25s;max-width:90%;text-align:center;z-index:20}
+#toast.show{transform:translateX(-50%) translateY(0)}
+#toast.err{background:var(--red);color:#fff}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center;z-index:10}
+.modal.open{display:flex}
+.sheet{background:var(--card);width:100%;max-width:640px;border-radius:22px 22px 0 0;padding:20px 18px calc(env(safe-area-inset-bottom) + 20px);max-height:90vh;overflow:auto}
+.sheet h3{margin:0 0 14px;font-size:19px}
+.sheet input[type=text]{width:100%;font:inherit;background:var(--card2);color:var(--txt);border:0;border-radius:12px;padding:13px;margin-bottom:14px}
+.pick{display:flex;align-items:center;justify-content:space-between;padding:12px 4px;border-top:1px solid var(--line)}
+.pick label{display:flex;align-items:center;gap:12px;font-weight:600}
+.pick input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc)}
+.pick .master{font-size:13px;color:var(--mut);display:flex;align-items:center;gap:6px}
+.pick input[type=radio]{accent-color:var(--acc);width:18px;height:18px}
+.sheet-btns{display:flex;gap:10px;margin-top:18px}
+.sheet-btns button{flex:1;padding:14px;border-radius:14px;font-weight:700}
+.sheet-btns .ok{background:var(--acc);color:#1b1b1b}
+.sheet-btns .cancel{background:var(--card2)}
+</style>
+</head>
+<body>
+<header>
+  <h1>Mes enceintes</h1>
+  <button class="icon-btn" id="scanBtn" title="Rechercher les enceintes">⟳</button>
+</header>
+
+<div id="app"><div class="empty">Chargement…</div></div>
+
+<div class="foot" id="foot"></div>
+<div id="toast"></div>
+
+<div class="modal" id="groupModal">
+  <div class="sheet">
+    <h3>Nouveau groupe</h3>
+    <input type="text" id="gName" placeholder="Nom (ex. Salon + Cuisine)" maxlength="30">
+    <div id="gPicks"></div>
+    <p class="hint">Coche les enceintes du groupe, puis choisis celle marquée <b>♪ musique ici</b> : c'est sur elle que tu lances la musique (Spotify, AirPlay, Bluetooth). Les autres la suivent.</p>
+    <div class="sheet-btns">
+      <button class="cancel" id="gCancel">Annuler</button>
+      <button class="ok" id="gSave">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="ipModal">
+  <div class="sheet">
+    <h3>Ajouter une enceinte par son adresse</h3>
+    <p class="hint">Si une enceinte n'est pas trouvée automatiquement, tape son adresse IP (visible dans l'interface de ta box internet, liste des appareils connectés).</p>
+    <input type="text" id="ipInput" placeholder="ex. 192.168.1.42" inputmode="decimal">
+    <div class="sheet-btns">
+      <button class="cancel" id="ipCancel">Annuler</button>
+      <button class="ok" id="ipSave">Ajouter</button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+const arr = x => x == null ? [] : (Array.isArray(x) ? x : [x]);
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+let speakers = [];   // {name, ip, mac, type}
+let groups = [];     // {name, master, members:[mac]}
+let live = {};       // mac -> state
+let editing = false;
+let busy = false;
+const touched = {};  // mac -> timestamp of last volume touch
+let dragging = false;
+const gdrag = {};    // master -> {g0, base:{mac:vol}}
+["touchstart", "pointerdown", "mousedown"].forEach(ev => document.addEventListener(ev, e => { if (e.target.type === "range") dragging = true; }, {passive: true}));
+["touchend", "touchcancel", "pointerup", "mouseup"].forEach(ev => document.addEventListener(ev, () => { setTimeout(() => { dragging = false; for (const k in gdrag) delete gdrag[k]; }, 300); }, {passive: true}));
+
+// Pont avec Scriptable : la page dépose ses demandes, le script les traite et répond.
+let Q = [], seq = 0;
+const pend = {};
+window.__take = function () { const out = JSON.stringify(Q); Q = []; return out; };
+window.__reply = function (r) {
+  const p = pend[r.id]; if (!p) return;
+  delete pend[r.id];
+  r.ok ? p.res(r.data) : p.rej(new Error(r.error || "Erreur"));
+};
+function api(path, body) {
+  return new Promise((res, rej) => {
+    const id = ++seq;
+    pend[id] = {res, rej};
+    const msg = {id, cmd: path, body: body === undefined ? null : body};
+    Q.push(msg);
+  });
+}
+
+function toast(msg, err) {
+  const t = $("#toast");
+  t.textContent = msg;
+  t.className = "show" + (err ? " err" : "");
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => t.className = "", 2600);
+}
+
+const nameOf = mac => (speakers.find(s => s.mac === mac) || {}).name || "Enceinte";
+
+function nowPlaying(st) {
+  if (!st || !st.online) return "Injoignable";
+  if (!st.source || st.source === "STANDBY") return "En veille";
+  if (st.source === "INVALID_SOURCE") return "Aucune source";
+  const src = {BLUETOOTH: "Bluetooth", AUX: "Entrée AUX", AIRPLAY: "AirPlay", SPOTIFY: "Spotify", TUNEIN: "Radio", UPNP: "Musique locale", PRODUCT: "TV", STORED_MUSIC: "Musique locale"}[st.source] || st.source;
+  const what = [st.track, st.artist].filter(Boolean).join(" · ") || st.station || "";
+  const paused = st.playStatus === "PAUSE_STATE" ? " (pause)" : "";
+  return "<b>" + esc(src) + "</b>" + (what ? " — " + esc(what) : "") + paused;
+}
+
+// Build zones from live state
+function computeZones() {
+  const zones = {}; // master mac -> Set members (excluding master)
+  for (const s of speakers) {
+    const st = live[s.mac];
+    if (!st || !st.zoneMaster) continue;
+    const m = st.zoneMaster;
+    if (!speakers.some(x => x.mac === m)) continue;
+    zones[m] = zones[m] || new Set();
+    for (const mm of arr(st.zoneMembers)) if (mm !== m && speakers.some(x => x.mac === mm)) zones[m].add(mm);
+    if (s.mac !== m) zones[m].add(s.mac);
+  }
+  for (const m of Object.keys(zones)) if (zones[m].size === 0) delete zones[m];
+  return zones;
+}
+
+function volRow(s, opts) {
+  const st = live[s.mac] || {};
+  const v = st.volume == null ? 0 : st.volume;
+  const off = !st.online;
+  return `
+  <div class="row" data-mac="${s.mac}">
+    <div class="row-top">
+      <div class="name">${esc(s.name)}${opts.master ? '<span class="tag">♪ musique ici</span>' : ""}${off ? '<span class="tag off">hors ligne</span>' : ""}</div>
+      <div class="btns">${opts.extra || ""}</div>
+    </div>
+    ${opts.np ? `<div class="np">${nowPlaying(st)}</div>` : ""}
+    <div class="vol">
+      <button class="mute ${st.mute ? "on" : ""}" data-act="mute" data-mac="${s.mac}" ${off ? "disabled" : ""}>${st.mute ? "🔇" : "🔊"}</button>
+      <input type="range" min="0" max="100" value="${v}" style="--p:${v}%" data-act="vol" data-mac="${s.mac}" ${off ? "disabled" : ""}>
+      <span class="val" id="val-${s.mac}">${v}</span>
+    </div>
+  </div>`;
+}
+
+function render() {
+  const app = $("#app");
+  if (!speakers.length) {
+    app.innerHTML = `<div class="empty">Aucune enceinte enregistrée.<br>
+      <button class="big" data-act="scan">Rechercher mes enceintes</button>
+      <p class="hint">L'iPhone doit être sur le Wi-Fi de la maison. Si l'iPhone demande l'accès au réseau local, réponds « Autoriser ».</p>
+      <button class="link" data-act="addip">Ajouter une enceinte par son adresse IP</button></div>`;
+    return;
+  }
+  const zones = computeZones();
+  const inZone = new Set();
+  for (const m in zones) { inZone.add(m); zones[m].forEach(x => inZone.add(x)); }
+
+  let h = "";
+  // Presets
+  h += `<h2>Groupes en un clic <button class="link" data-act="edit">${editing ? "Terminé" : "Modifier"}</button></h2>
+  <div class="chips ${editing ? "editing" : ""}">`;
+  groups.forEach((g, i) => {
+    h += `<button class="chip" data-act="preset" data-i="${i}">${esc(g.name)}<span class="x" data-act="delpreset" data-i="${i}">✕</span></button>`;
+  });
+  if (speakers.length > 1) h += `<button class="chip ghost" data-act="all">Toutes ensemble</button>`;
+  if (Object.keys(zones).length) h += `<button class="chip ghost" data-act="ungroupall">Tout séparer</button>`;
+  h += `<button class="chip alt" data-act="newgroup">＋ Nouveau groupe</button></div>`;
+
+  // Active zones
+  const zoneMasters = Object.keys(zones);
+  if (zoneMasters.length) {
+    h += `<h2>Groupes actifs</h2>`;
+    for (const m of zoneMasters) {
+      const ms = speakers.find(s => s.mac === m);
+      h += `<div class="card zone"><div class="card-head"><div><div class="card-title">${esc([ms.name, ...[...zones[m]].map(nameOf)].join(" + "))}</div>
+        <div class="np">${nowPlaying(live[m])}</div></div>
+        <button class="small danger" data-act="dissolve" data-mac="${m}">Séparer</button></div>`;
+      const macs = [m, ...zones[m]];
+      const vols = macs.map(x => (live[x] && live[x].volume) || 0);
+      const gv = Math.round(vols.reduce((a, b) => a + b, 0) / vols.length);
+      h += `<div class="gvol"><div class="lbl">Volume du groupe</div><div class="vol">
+        <input type="range" min="0" max="100" value="${gv}" style="--p:${gv}%" data-act="gvol" data-master="${m}" data-macs="${macs.join(",")}">
+        <span class="val" id="gval-${m}">${gv}</span></div></div>`;
+      h += volRow(ms, {master: true, extra: powerBtn(m)});
+      for (const mm of zones[m]) {
+        const s = speakers.find(x => x.mac === mm);
+        h += volRow(s, {extra: `<button class="small" data-act="remove" data-master="${m}" data-mac="${mm}">Retirer</button>`});
+      }
+      const free = speakers.filter(x => !inZone.has(x.mac));
+      if (free.length) h += `<div class="joins" style="margin:4px 0 10px">Ajouter : ` +
+        free.map(x => `<button data-act="addto" data-master="${m}" data-mac="${x.mac}">+ ${esc(x.name)}</button>`).join("") + `</div>`;
+      h += `</div>`;
+    }
+  }
+
+  // Solo speakers
+  const solos = speakers.filter(s => !inZone.has(s.mac));
+  if (solos.length) {
+    h += `<h2>${zoneMasters.length ? "Enceintes seules" : "Mes enceintes"}</h2>`;
+    for (const s of solos) {
+      const others = speakers.filter(o => o.mac !== s.mac);
+      const joins = others.length ? `<div class="joins" style="margin:0 0 10px">Grouper avec : ` +
+        others.map(o => `<button data-act="join" data-mac="${s.mac}" data-other="${o.mac}">+ ${esc(o.name)}</button>`).join("") + `</div>` : "";
+      h += `<div class="card">` + volRow(s, {np: true, extra: powerBtn(s.mac)}) + joins + `</div>`;
+    }
+  }
+  h += `<p class="hint">Astuce : dans un groupe, lance la musique sur l'enceinte marquée <b>♪ musique ici</b>, les autres suivent automatiquement.</p>
+  <p style="text-align:center"><button class="link" data-act="addip">Ajouter une enceinte par son adresse IP</button></p>`;
+  app.innerHTML = h;
+}
+
+function powerBtn(mac) {
+  const st = live[mac] || {};
+  if (!st.online) return "";
+  const on = st.source && st.source !== "STANDBY";
+  return `<button class="small" data-act="power" data-mac="${mac}">${on ? "⏻ Éteindre" : "⏻ Allumer"}</button>`;
+}
+
+// ---------- Data ----------
+async function loadAll() {
+  const d = await api("/api/config");
+  speakers = arr(d.speakers);
+  groups = arr(d.groups).map(g => ({name: g.name, master: g.master, members: arr(g.members)}));
+  if (d.urls) {
+    const urls = arr(d.urls);
+    $("#foot").innerHTML = urls.length
+      ? `Sur l'iPhone (même Wi-Fi), ouvre dans Safari :<br><b>${urls.map(esc).join("</b> ou <b>")}</b><br>puis Partager › « Sur l'écran d'accueil »`
+      : "";
+  }
+  render();
+  await refresh();
+}
+
+async function refresh() {
+  if (!speakers.length || busy) return;
+  try {
+    const st = arr(await api("/api/state"));
+    const now = Date.now();
+    for (const x of st) {
+      // ne pas écraser un curseur que l'on vient de toucher
+      if (touched[x.mac] && now - touched[x.mac] < 4000 && live[x.mac]) {
+        x.volume = live[x.mac].volume; x.mute = live[x.mac].mute;
+      }
+      x.zoneMembers = arr(x.zoneMembers);
+      live[x.mac] = x;
+    }
+    if (!dragging) render();
+  } catch (e) { /* silencieux, on réessaie */ }
+}
+
+async function act(label, fn) {
+  if (busy) return;
+  busy = true;
+  document.body.style.opacity = .7;
+  try { await fn(); if (label) toast(label); }
+  catch (e) { toast(e.message, true); }
+  finally { busy = false; document.body.style.opacity = 1; setTimeout(refresh, 600); setTimeout(refresh, 2500); }
+}
+
+async function scan() {
+  const b = $("#scanBtn");
+  b.classList.add("spin");
+  toast("Recherche des enceintes… (environ 15 s)");
+  try {
+    const d = await api("/api/scan", {});
+    speakers = arr(d.speakers);
+    toast(speakers.length ? speakers.length + " enceinte(s) trouvée(s)" : "Aucune enceinte trouvée", !speakers.length);
+    render(); refresh();
+  } catch (e) { toast(e.message, true); }
+  finally { b.classList.remove("spin"); }
+}
+
+// ---------- Volume ----------
+const volTimers = {};
+function sendVolume(mac, v) {
+  clearTimeout(volTimers[mac]);
+  volTimers[mac] = setTimeout(() => {
+    api("/api/volume", {mac, value: v}).catch(e => toast(e.message, true));
+  }, 150);
+}
+
+document.addEventListener("input", e => {
+  const t = e.target;
+  if (t.dataset.act === "gvol") {
+    const m = t.dataset.master, macs = t.dataset.macs.split(","), g = +t.value;
+    if (!gdrag[m]) {
+      const base = {};
+      macs.forEach(x => base[x] = (live[x] && live[x].volume) || 0);
+      gdrag[m] = {g0: +t.defaultValue, base};
+    }
+    const d = g - gdrag[m].g0;
+    t.style.setProperty("--p", g + "%");
+    const gl = document.getElementById("gval-" + m);
+    if (gl) gl.textContent = g;
+    for (const x of macs) {
+      const v = Math.max(0, Math.min(100, gdrag[m].base[x] + d));
+      touched[x] = Date.now();
+      if (live[x]) live[x].volume = v;
+      const r = document.querySelector(`input[data-act=vol][data-mac="${x}"]`);
+      if (r) { r.value = v; r.style.setProperty("--p", v + "%"); }
+      const lab = document.getElementById("val-" + x);
+      if (lab) lab.textContent = v;
+      sendVolume(x, v);
+    }
+    return;
+  }
+  if (t.dataset.act !== "vol") return;
+  const mac = t.dataset.mac, v = +t.value;
+  touched[mac] = Date.now();
+  t.style.setProperty("--p", v + "%");
+  const lab = document.getElementById("val-" + mac);
+  if (lab) lab.textContent = v;
+  if (live[mac]) live[mac].volume = v;
+  sendVolume(mac, v);
+});
+
+function joinSpeakers(me, other) {
+  {
+    const st = live[other] || {};
+    const zones = computeZones();
+    let master;
+    if (zones[other]) master = other;                       // l'autre est déjà principale
+    else if (st.zoneMaster && zones[st.zoneMaster]) master = st.zoneMaster;
+    if (master) return act("Ajoutée au groupe", () => api("/api/zone/add", {master, mac: me}));
+    // aucun groupe : la principale est celle qui joue
+    const mePlays = live[me] && live[me].source && live[me].source !== "STANDBY";
+    const m = mePlays ? me : other, s = mePlays ? other : me;
+    act("Groupe créé", () => api("/api/zone", {master: m, members: [s]}));
+  }
+}
+
+document.addEventListener("click", e => {
+  const t = e.target.closest("[data-act]");
+  if (!t) return;
+  const a = t.dataset.act;
+  if (a === "vol" || a === "gvol") return;
+  if (a === "join") { joinSpeakers(t.dataset.mac, t.dataset.other); return; }
+  if (a === "addto") { act("Ajoutée au groupe", () => api("/api/zone/add", {master: t.dataset.master, mac: t.dataset.mac})); return; }
+  if (a === "delpreset") {
+    e.stopPropagation();
+    const i = +t.dataset.i;
+    groups.splice(i, 1);
+    api("/api/groups", groups).then(render).catch(err => toast(err.message, true));
+    return;
+  }
+  switch (a) {
+    case "scan": scan(); break;
+    case "edit": editing = !editing; render(); break;
+    case "preset": {
+      if (editing) return;
+      const g = groups[+t.dataset.i];
+      const known = g.members.filter(m => speakers.some(s => s.mac === m));
+      act("« " + g.name + " » activé", () => api("/api/zone", {master: g.master, members: known.filter(m => m !== g.master)}));
+      break;
+    }
+    case "all": {
+      // principale = celle qui joue, sinon la première
+      const playing = speakers.find(s => live[s.mac] && live[s.mac].source && !["STANDBY", "INVALID_SOURCE"].includes(live[s.mac].source));
+      const m = (playing || speakers[0]).mac;
+      act("Toutes les enceintes groupées", () => api("/api/zone", {master: m, members: speakers.map(s => s.mac).filter(x => x !== m)}));
+      break;
+    }
+    case "ungroupall": {
+      const ms = Object.keys(computeZones());
+      act("Enceintes séparées", async () => { for (const m of ms) await api("/api/zone/dissolve", {master: m}); });
+      break;
+    }
+    case "dissolve": act("Groupe séparé", () => api("/api/zone/dissolve", {master: t.dataset.mac})); break;
+    case "remove": act("Enceinte retirée", () => api("/api/zone/remove", {master: t.dataset.master, mac: t.dataset.mac})); break;
+    case "power": act("", () => api("/api/key", {mac: t.dataset.mac, key: "POWER"})); break;
+    case "mute": {
+      const mac = t.dataset.mac;
+      touched[mac] = Date.now();
+      if (live[mac]) live[mac].mute = !live[mac].mute;
+      render();
+      api("/api/key", {mac, key: "MUTE"}).catch(err => toast(err.message, true));
+      break;
+    }
+    case "newgroup": openGroupModal(); break;
+    case "addip": $("#ipModal").classList.add("open"); $("#ipInput").focus(); break;
+  }
+});
+
+// ---------- Nouveau groupe ----------
+function openGroupModal() {
+  if (speakers.length < 2) { toast("Il faut au moins 2 enceintes", true); return; }
+  $("#gName").value = "";
+  $("#gPicks").innerHTML = speakers.map((s, i) => `
+    <div class="pick">
+      <label><input type="checkbox" value="${s.mac}" ${i < 2 ? "checked" : ""}> ${esc(s.name)}</label>
+      <span class="master"><input type="radio" name="gm" value="${s.mac}" ${i === 0 ? "checked" : ""}> ♪ musique ici</span>
+    </div>`).join("");
+  $("#groupModal").classList.add("open");
+}
+$("#gCancel").onclick = () => $("#groupModal").classList.remove("open");
+$("#gSave").onclick = () => {
+  const members = [...document.querySelectorAll("#gPicks input[type=checkbox]:checked")].map(x => x.value);
+  let master = (document.querySelector("#gPicks input[type=radio]:checked") || {}).value;
+  if (members.length < 2) { toast("Coche au moins 2 enceintes", true); return; }
+  if (!members.includes(master)) master = members[0];
+  const name = $("#gName").value.trim() || members.map(nameOf).join(" + ");
+  groups.push({name, master, members});
+  api("/api/groups", groups).then(() => { $("#groupModal").classList.remove("open"); toast("Groupe enregistré"); render(); })
+    .catch(e => toast(e.message, true));
+};
+
+// ---------- Ajout par IP ----------
+$("#ipCancel").onclick = () => $("#ipModal").classList.remove("open");
+$("#ipSave").onclick = async () => {
+  const ip = $("#ipInput").value.trim();
+  try {
+    const d = await api("/api/add", {ip});
+    speakers = arr(d.speakers);
+    $("#ipModal").classList.remove("open");
+    toast("Enceinte ajoutée");
+    render(); refresh();
+  } catch (e) { toast(e.message, true); }
+};
+
+$("#scanBtn").onclick = scan;
+document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
+setInterval(() => { if (!document.hidden) refresh(); }, 4000);
+
+loadAll().then(() => { if (!speakers.length) scan(); }).catch(e => {
+  $("#app").innerHTML = `<div class="empty">Erreur au démarrage : ${esc(e.message)}</div>`;
+});
+</script>
+</body>
+</html>
